@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <title>AkademiaBG | Онлайн уроци по БЕЛ</title>
+    <meta name="description" content="Индивидуални онлайн уроци по БЕЛ за 5-12 клас. Подготовка за НВО, матури и кандидат-студентски изпити.">
+
+    <link rel="icon" type="image/png" href="favico.png">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    
+    <style>
+        body { 
+            font-family: 'Inter', sans-serif; 
+            background-color: #020617;
+            overflow-x: hidden;
+        }
+
+        .glass-card {
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+
+        .glass-nav {
+            background: rgba(2, 6, 23, 0.8);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .bg-glow {
+            position: fixed;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 50% -20%, rgba(59, 130, 246, 0.15) 0%, rgba(2, 6, 23, 0) 50%);
+            z-index: -1;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body class="text-slate-200 selection:bg-blue-500/30">
+
+<div class="bg-glow"></div>
+
+<nav class="sticky top-0 z-50 glass-nav">
+    <div class="max-w-6xl mx-auto px-4 md:px-6 py-4 flex justify-between items-center">
+        <a href="index.html" class="flex items-center group">
+            <div class="p-1.5 md:p-2 bg-blue-600/10 rounded-xl border border-blue-500/20 mr-2 md:mr-3 group-hover:border-blue-500/50 transition-colors">
+                <img src="favico.png" alt="Лого" class="h-6 w-6 md:h-8 md:w-8">
+            </div>
+            <span class="font-black text-lg md:text-xl text-white uppercase tracking-tighter italic">
+                Akademia<span class="text-blue-500">BG</span>
+            </span>
+        </a>
+
+        <div class="flex items-center gap-4 md:gap-6">
+            <a href="become-teacher.html" class="hidden sm:block text-slate-400 hover:text-blue-400 font-bold text-[10px] uppercase tracking-widest transition-colors">
+                Стани учител
+            </a>
+            <div id="auth-container">
+                <div class="animate-pulse w-16 md:w-20 h-8 bg-white/5 rounded-xl"></div>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<main class="max-w-6xl mx-auto px-4 md:px-6">
+    
+    <section class="relative pt-16 pb-16 md:pt-40 md:pb-32 text-center">
+        <div class="inline-flex items-center gap-3 px-4 py-2 rounded-full bg-blue-500/10 border border-blue-500/20 mb-6 md:mb-8">
+            <span class="relative flex h-2 w-2">
+                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span>
+                <span class="relative inline-flex rounded-full h-2 w-2 bg-blue-500"></span>
+            </span>
+            <span class="text-[9px] md:text-[10px] font-black uppercase tracking-[0.2em] md:tracking-[0.3em] text-blue-400">Индивидуално обучение</span>
+        </div>
+
+        <h1 class="text-4xl sm:text-6xl md:text-8xl font-black mb-6 md:mb-8 text-white tracking-tighter leading-[1] md:leading-[0.9] italic uppercase">
+            Уроци по <span class="text-blue-500 drop-shadow-[0_0_25px_rgba(59,130,246,0.4)]">Български</span> <br class="hidden sm:block"> Език и Литература
+        </h1>
+        
+        <p class="text-base md:text-xl text-slate-400 mb-10 md:mb-12 max-w-2xl mx-auto leading-relaxed">
+            Премиум подготовка за ученици от 5. до 12. клас. Успехът на изпитите започва с правилния ментор.
+        </p>
+
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-4 md:gap-5">
+            <a href="catalog.html" class="w-full sm:w-auto bg-blue-600 text-white px-8 md:px-10 py-4 md:py-5 rounded-2xl font-black text-[10px] md:text-xs uppercase tracking-widest shadow-xl shadow-blue-900/40 hover:bg-blue-500 hover:-translate-y-1 transition-all">
+                Намери учител
+            </a>
+            <a href="how-it-works.html" class="w-full sm:w-auto glass-card text-slate-200 px-8 md:px-10 py-4 md:py-5 rounded-2xl font-black text-[10px] md:text-xs uppercase tracking-widest hover:bg-white/5 transition-all">
+                Как работи?
+            </a>
+        </div>
+    </section>
+
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6 mb-20 md:mb-32">
+        <div class="glass-card p-6 md:p-8 rounded-3xl border-t border-white/10 flex flex-col justify-between">
+            <div>
+                <div class="w-10 h-10 md:w-12 md:h-12 bg-blue-600/20 rounded-2xl flex items-center justify-center mb-4 md:mb-6 border border-blue-500/30">
+                    <svg class="w-5 h-5 md:w-6 md:h-6 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                </div>
+                <h3 class="text-white font-bold text-base md:text-lg mb-2 italic uppercase tracking-tight">НВО след 7. клас</h3>
+                <p class="text-slate-500 text-sm leading-relaxed mb-6">Систематизирана подготовка за високи резултати на националното външно оценяване.</p>
+            </div>
+            <div class="text-[10px] font-black text-blue-500/50 uppercase tracking-widest">Изпитна подготовка</div>
+        </div>
+
+        <div class="glass-card p-6 md:p-8 rounded-3xl border-t border-white/10 flex flex-col justify-between">
+            <div>
+                <div class="w-10 h-10 md:w-12 md:h-12 bg-blue-600/20 rounded-2xl flex items-center justify-center mb-4 md:mb-6 border border-blue-500/30">
+                    <svg class="w-5 h-5 md:w-6 md:h-6 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+                </div>
+                <h3 class="text-white font-bold text-base md:text-lg mb-2 italic uppercase tracking-tight">Матура по БЕЛ</h3>
+                <p class="text-slate-500 text-sm leading-relaxed mb-6">Дълбочинен анализ на произведенията и овладяване на езиковите норми за ДЗИ.</p>
+            </div>
+            <div class="text-[10px] font-black text-blue-500/50 uppercase tracking-widest">12. клас</div>
+        </div>
+
+        <div class="glass-card p-6 md:p-8 rounded-3xl border-t border-white/10 flex flex-col justify-between ring-1 ring-blue-500/20">
+            <div>
+                <div class="w-10 h-10 md:w-12 md:h-12 bg-blue-600/20 rounded-2xl flex items-center justify-center mb-4 md:mb-6 border border-blue-500/30">
+                    <svg class="w-5 h-5 md:w-6 md:h-6 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"></path></svg>
+                </div>
+                <h3 class="text-white font-bold text-base md:text-lg mb-2 italic uppercase tracking-tight">БЕЛ като чужд</h3>
+                <p class="text-slate-500 text-sm leading-relaxed mb-6">Специализирано обучение за чужденци и българи, живеещи в чужбина.</p>
+            </div>
+            <div class="text-[10px] font-black text-blue-400 uppercase tracking-widest">Глобален достъп</div>
+        </div>
+
+        <div class="glass-card p-6 md:p-8 rounded-3xl border-t border-white/10 flex flex-col justify-between">
+            <div>
+                <div class="w-10 h-10 md:w-12 md:h-12 bg-blue-600/20 rounded-2xl flex items-center justify-center mb-4 md:mb-6 border border-blue-500/30">
+                    <svg class="w-5 h-5 md:w-6 md:h-6 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                </div>
+                <h3 class="text-white font-bold text-base md:text-lg mb-2 italic uppercase tracking-tight">Кандидат-студенти</h3>
+                <p class="text-slate-500 text-sm leading-relaxed mb-6">Специализирани курсове за прием в елитни университети и специалности.</p>
+            </div>
+            <div class="text-[10px] font-black text-blue-500/50 uppercase tracking-widest">Университет</div>
+        </div>
+    </section>
+
+</main>
+
+<footer class="bg-slate-950 border-t border-white/5 py-16 md:py-24">
+    <div class="max-w-6xl mx-auto px-6 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-10 md:gap-12">
+        <div class="col-span-1 md:col-span-2">
+            <span class="font-black text-xl text-white uppercase tracking-tighter italic block mb-4 md:mb-6">Akademia<span class="text-blue-500">BG</span></span>
+            <p class="text-slate-500 text-xs leading-relaxed max-w-[200px]">Твоят път към отличната грамотност и успешно бъдеще.</p>
+        </div>
+        
+        <div>
+            <h4 class="text-white font-black text-[10px] uppercase tracking-[0.3em] mb-6 md:mb-8 italic">Навигация</h4>
+            <ul class="text-slate-500 text-xs space-y-3 md:space-y-4 font-bold uppercase tracking-tighter">
+                <li><a href="catalog.html" class="hover:text-blue-500 transition-colors">Всички учители</a></li>
+                <li><a href="how-it-works.html" class="hover:text-blue-500 transition-colors">Как работи</a></li>
+                <li><a href="become-teacher.html" class="hover:text-blue-500 transition-colors">Стани учител</a></li>
+            </ul>
+        </div>
+
+        <div>
+            <h4 class="text-white font-black text-[10px] uppercase tracking-[0.3em] mb-6 md:mb-8 italic">Подкрепа</h4>
+            <ul class="text-slate-500 text-xs space-y-3 md:space-y-4 font-bold uppercase tracking-tighter">
+                <li><a href="help.html" class="hover:text-blue-500 transition-colors">Помощ</a></li>
+                <li><a href="terms.html" class="hover:text-blue-500 transition-colors">Условия</a></li>
+                <li><a href="contact.html" class="hover:text-blue-500 transition-colors">Контакти</a></li>
+            </ul>
+        </div>
+    </div>
+</footer>
+
+<script src="js/index.js"></script>
+</body>
+</html>

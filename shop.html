@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Магазин | AkademiaBG</title>
+    
+    <link rel="icon" type="image/png" href="favico.png">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap');
+        body { font-family: 'Inter', sans-serif; background-color: #020617; margin: 0; overflow-x: hidden; }
+        
+        .sidebar-card { 
+            @apply flex flex-row items-center gap-4 p-4 rounded-2xl bg-slate-900/50 border border-white/5 transition-all duration-300; 
+        }
+        .sidebar-card.active { 
+            @apply bg-blue-600 border-blue-400/20 shadow-lg shadow-blue-900/40 text-white; 
+        }
+        .sidebar-card:not(.active):hover { 
+            @apply border-blue-500/30 bg-slate-900 translate-x-1; 
+        }
+        
+        .price-card {
+            @apply bg-slate-900/50 border border-white/5 p-8 md:p-12 rounded-[2.5rem] md:rounded-[3.5rem] flex flex-col items-center text-center relative transition-all duration-500 hover:border-blue-500/30 hover:bg-slate-900;
+        }
+        .price-card.featured {
+            @apply border-blue-600/40 bg-blue-600/5 ring-1 ring-blue-500/20 shadow-[0_0_60px_rgba(37,99,235,0.1)];
+        }
+
+        .glass-modal {
+            background: rgba(2, 6, 23, 0.9);
+            backdrop-filter: blur(16px);
+        }
+
+        .price-glow {
+            position: relative;
+        }
+        .price-glow::before {
+            content: "";
+            position: absolute;
+            inset: -1px;
+            background: linear-gradient(to right, #2563eb, #4f46e5);
+            border-radius: 3rem;
+            z-index: -1;
+            filter: blur(20px);
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+        .price-glow:hover::before {
+            opacity: 0.15;
+        }
+
+        @media (max-width: 768px) {
+            .mobile-sidebar {
+                width: 60px !important;
+                padding: 1rem 0.25rem !important;
+                align-items: center;
+            }
+            .sidebar-text, .balance-label, .balance-suffix {
+                display: none;
+            }
+            .sidebar-card {
+                padding: 0.6rem !important;
+                justify-content: center;
+                gap: 0;
+            }
+            .main-content {
+                margin-left: 60px !important;
+                padding: 1.5rem 1rem !important;
+            }
+            .balance-box {
+                padding: 0.5rem !important;
+                margin-bottom: 1rem !important;
+            }
+            .balance-value {
+                font-size: 1rem !important;
+            }
+        }
+    </style>
+</head>
+<body class="text-slate-300 min-h-screen flex">
+
+    <aside class="mobile-sidebar fixed left-0 top-0 h-screen w-80 border-r border-white/5 bg-[#020617] p-6 flex flex-col shrink-0 z-50">
+        <div class="flex items-center gap-3 px-4 mb-10 md:justify-start justify-center">
+            <img src="favico.png" alt="AkademiaBG" class="h-8 w-8 min-w-[32px]">
+            <span class="sidebar-text font-black text-white tracking-tighter text-xl uppercase italic">Akademia<span class="text-blue-500">BG</span></span>
+        </div>
+
+        <nav class="space-y-4 flex-1 w-full">
+            <a href="lessons.html" class="sidebar-card group">
+                <div class="shrink-0">
+                    <svg class="w-6 h-6 text-slate-400 group-hover:text-blue-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                </div>
+                <span class="sidebar-text text-slate-200 font-black text-[10px] uppercase tracking-widest group-hover:text-white transition-colors">Уроци</span>
+            </a>
+
+            <a href="catalog.html" class="sidebar-card group">
+                <div class="shrink-0">
+                    <svg class="w-6 h-6 text-slate-400 group-hover:text-blue-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                </div>
+                <span class="sidebar-text text-slate-200 font-black text-[10px] uppercase tracking-widest group-hover:text-white transition-colors">Каталог</span>
+            </a>
+
+            <a href="shop.html" class="sidebar-card active group">
+                <div class="shrink-0">
+                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+                </div>
+                <span class="sidebar-text font-black text-[10px] uppercase tracking-widest text-white transition-colors">Магазин</span>
+            </a>
+        </nav>
+
+        <div class="mt-auto pt-6 border-t border-white/5 w-full">
+            <div class="balance-box bg-blue-600/5 p-5 rounded-2xl md:rounded-3xl border border-blue-500/10 mb-6 text-center">
+                <p class="balance-label text-[8px] font-black uppercase text-slate-500 tracking-[0.2em] mb-1 italic">Твоят баланс</p>
+                <p id="user-balance" class="balance-value text-white font-black text-base md:text-2xl tracking-tighter italic">-- <span class="balance-suffix text-blue-500 text-[10px]">Кредита</span></p>
+            </div>
+            <button id="logoutBtn" class="w-full flex items-center justify-center py-4 rounded-2xl bg-red-500/5 border border-red-500/10 text-[10px] font-black text-red-500 uppercase tracking-widest hover:bg-red-500 hover:text-white transition-all">
+                <svg class="w-5 h-5 md:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+                <span class="sidebar-text">Изход</span>
+            </button>
+        </div>
+    </aside>
+
+    <main class="main-content flex-1 p-8 md:p-16 flex flex-col items-center justify-center ml-0 md:ml-80">
+        <header class="mb-12 md:mb-20 text-center">
+            <h1 class="text-4xl md:text-7xl font-black text-white italic tracking-tighter mb-4 uppercase leading-none">Зареди <span class="text-blue-500">Знание</span></h1>
+        </header>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 md:gap-8 w-full max-w-6xl">
+            <div class="price-glow">
+                <div class="price-card h-full">
+                    <h2 class="text-3xl md:text-4xl font-black text-white mb-2 tracking-tighter italic">3 Кредита</h2>
+                    <p class="text-slate-500 text-xs md:text-sm font-black uppercase mb-8 md:mb-10 tracking-widest">60.00 EUR</p>
+                    <button onclick="handlePurchase(3, 60)" class="w-full py-4 md:py-5 bg-white/5 border border-white/10 text-white rounded-2xl font-black text-[10px] uppercase tracking-widest hover:bg-white hover:text-black transition-all">Избери</button>
+                </div>
+            </div>
+
+            <div class="price-glow">
+                <div class="price-card featured h-full">
+                    <div class="absolute -top-4 bg-blue-600 text-white text-[8px] font-black uppercase px-4 py-1 rounded-full tracking-widest italic">Най-популярно</div>
+                    <h2 class="text-4xl md:text-5xl font-black text-white mb-2 tracking-tighter italic">6 Кредита</h2>
+                    <p class="text-blue-400 text-xs md:text-sm font-black uppercase mb-8 md:mb-10 tracking-widest italic">115.00 EUR</p>
+                    <button onclick="handlePurchase(6, 115)" class="w-full py-4 md:py-5 bg-blue-600 text-white rounded-2xl font-black text-[10px] uppercase tracking-widest shadow-xl shadow-blue-900/40 hover:bg-blue-500 hover:-translate-y-1 transition-all">Избери</button>
+                </div>
+            </div>
+
+            <div class="price-glow">
+                <div class="price-card h-full">
+                    <h2 class="text-3xl md:text-4xl font-black text-white mb-2 tracking-tighter italic">12 Кредита</h2>
+                    <p class="text-slate-500 text-xs md:text-sm font-black uppercase mb-8 md:mb-10 tracking-widest">220.00 EUR</p>
+                    <button onclick="handlePurchase(12, 220)" class="w-full py-4 md:py-5 bg-white/5 border border-white/10 text-white rounded-2xl font-black text-[10px] uppercase tracking-widest hover:bg-white hover:text-black transition-all">Избери</button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div id="payment-modal" class="hidden fixed inset-0 z-[100] flex items-center justify-center p-4 md:p-6 glass-modal">
+        <div class="bg-slate-900 border border-white/10 p-6 md:p-12 rounded-[2rem] md:rounded-[3rem] shadow-2xl max-w-lg w-full relative">
+            <button onclick="closeModal()" class="absolute top-6 right-6 text-slate-500 hover:text-white transition">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+
+            <div class="text-center mb-6 md:mb-8">
+                <h2 class="text-xl md:text-2xl font-black text-white uppercase italic tracking-tighter">Банков Превод (EUR)</h2>
+            </div>
+
+            <div class="space-y-4 bg-slate-950/50 p-5 md:p-6 rounded-2xl md:rounded-3xl border border-white/5 text-[10px] md:text-[11px]">
+                <div class="flex flex-col gap-1 border-b border-white/5 pb-3">
+                    <span class="text-slate-600 font-black uppercase text-[8px] md:text-[9px]">IBAN</span>
+                    <span class="text-white font-bold tracking-wider select-all text-xs md:text-sm uppercase break-all">BG12 BPBI 7942 1063 2385 01</span>
+                </div>
+                <div class="flex justify-between border-b border-white/5 pb-3">
+                    <span class="text-slate-600 font-black uppercase text-[8px] md:text-[9px]">Сума</span>
+                    <span id="modal-price" class="text-blue-500 font-black italic text-xs md:text-sm">--</span>
+                </div>
+                <div class="flex flex-col gap-1 pt-1">
+                    <span class="text-slate-600 font-black uppercase text-[8px] md:text-[9px]">Основание</span>
+                    <span id="payment-code" class="text-emerald-500 font-black tracking-[0.1em] md:tracking-[0.2em] select-all uppercase text-base md:text-lg italic">--</span>
+                </div>
+            </div>
+
+            <div class="mt-6 text-center">
+                <p class="text-[9px] md:text-[10px] text-slate-400 font-medium leading-relaxed italic">
+                    Копирайте точно кода в полето "Основание", за да идентифицираме Вашия превод.
+                </p>
+            </div>
+
+            <button onclick="closeModal()" class="mt-6 md:mt-8 w-full py-4 md:py-5 bg-white text-black rounded-2xl font-black text-[10px] uppercase tracking-widest hover:bg-blue-600 hover:text-white transition-all">Затвори</button>
+        </div>
+    </div>
+
+    <script>
+        const _URL = "https://nnigkcvvpggukwqeavuy.supabase.co";
+        const _KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5uaWdrY3Z2cGdndWt3cWVhdnV5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzU0OTEyNzMsImV4cCI6MjA5MTA2NzI3M30.xkyDbv_3Z3nflfp0t1pw6p5EMRJ0mNF3Rx3j49FHjDg"; 
+        const supabaseClient = window.supabase.createClient(_URL, _KEY);
+
+        async function updateBalance() {
+            try {
+                const { data: { user } } = await supabaseClient.auth.getUser();
+                if (user) {
+                    const { data, error } = await supabaseClient
+                        .from('profiles')
+                        .select('credits')
+                        .eq('id', user.id)
+                        .single();
+                    
+                    if (data) {
+                        const balanceEl = document.getElementById('user-balance');
+                        if (window.innerWidth <= 768) {
+                            balanceEl.textContent = data.credits;
+                        } else {
+                            balanceEl.innerHTML = `${data.credits} <span class="text-blue-500 text-[10px]">Кредита</span>`;
+                        }
+                    }
+                }
+            } catch (e) {
+                console.error("Грешка при четене на баланса:", e);
+            }
+        }
+
+        async function handlePurchase(credits, price) {
+            try {
+                const { data: { user } } = await supabaseClient.auth.getUser();
+                if (!user) return alert("Моля, влезте в профила си, за да купите кредити.");
+
+                const shortID = user.id.substring(0, 4).toUpperCase();
+                const random = Math.floor(1000 + Math.random() * 9000);
+                const refCode = `ABG-${shortID}-${random}`;
+
+                const { error } = await supabaseClient
+                    .from('transactions')
+                    .insert([{
+                        user_id: user.id,
+                        amount: price,
+                        credits_to_add: credits,
+                        reference_code: refCode,
+                        status: 'pending'
+                    }]);
+
+                if (error) throw error;
+
+                document.getElementById('modal-price').textContent = price.toFixed(2) + " EUR";
+                document.getElementById('payment-code').textContent = refCode;
+                document.getElementById('payment-modal').classList.remove('hidden');
+
+            } catch (err) {
+                console.error("Грешка при покупка:", err);
+                alert("Грешка: " + (err.message || "Моля, опитайте по-късно."));
+            }
+        }
+
+        function closeModal() {
+            document.getElementById('payment-modal').classList.add('hidden');
+        }
+
+        window.onclick = (e) => {
+            if (e.target.id === 'payment-modal') closeModal();
+        }
+
+        window.onload = function() {
+            window.scrollTo(0, 75);
+        };
+        
+        document.getElementById('logoutBtn')?.addEventListener('click', async () => {
+            await supabaseClient.auth.signOut();
+            window.location.href = "index.html";
+        });
+
+        updateBalance();
+    </script>
+</body>
+</html>

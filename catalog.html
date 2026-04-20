@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <title>Учители по БЕЛ | Каталог Преподаватели | AkademiaBG</title>
+    <meta name="description" content="Разгледайте нашия каталог с проверени учители по Български език и Литература.">
+
+    <link rel="icon" type="image/png" href="favico.png">
+    
+    <script>
+        window.tailwind = { config: { theme: { extend: { colors: { dark: '#020617' } } } }, warn: false };
+    </script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap');
+        
+        body { 
+            font-family: 'Inter', sans-serif; 
+            background-color: #020617; 
+            margin: 0;
+        }
+        
+        .sidebar-card { 
+            @apply flex flex-row items-center gap-4 p-4 rounded-2xl bg-slate-900/50 border border-white/5 transition-all duration-300; 
+        }
+        .sidebar-card.active { 
+            @apply bg-blue-600 border-blue-400/20 shadow-lg shadow-blue-900/40 text-white; 
+        }
+        .sidebar-card:not(.active):hover { 
+            @apply border-blue-500/30 bg-slate-900 translate-x-1; 
+        }
+
+        @media (max-width: 768px) {
+            .mobile-sidebar {
+                width: 70px !important;
+                padding: 1.5rem 0.5rem !important;
+                align-items: center;
+            }
+            .sidebar-text {
+                display: none;
+            }
+            .sidebar-card {
+                padding: 0.75rem !important;
+                justify-content: center;
+                gap: 0;
+            }
+            .sidebar-card:not(.active):hover {
+                translate: none;
+            }
+            .main-content {
+                margin-left: 70px !important;
+                padding: 1.5rem !important;
+            }
+            .catalog-title {
+                font-size: 2.5rem !important;
+            }
+        }
+    </style>
+</head>
+<body class="text-slate-300 min-h-screen flex">
+
+    <aside class="mobile-sidebar fixed left-0 top-0 h-screen w-80 border-r border-white/5 bg-[#020617] p-6 flex flex-col shrink-0 z-50">
+        <div class="flex items-center gap-3 px-4 mb-10 md:justify-start justify-center">
+            <img src="favico.png" alt="AkademiaBG" class="h-8 w-8 min-w-[32px]">
+            <span class="sidebar-text font-black text-white tracking-tighter text-xl uppercase italic">Akademia<span class="text-blue-500">BG</span></span>
+        </div>
+
+        <nav class="space-y-4 flex-1 w-full">
+            <a href="lessons.html" class="sidebar-card group">
+                <div class="shrink-0">
+                    <svg class="w-6 h-6 text-slate-400 group-hover:text-blue-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                </div>
+                <span class="sidebar-text text-slate-200 font-black text-[10px] uppercase tracking-widest group-hover:text-white transition-colors">Уроци</span>
+            </a>
+
+            <a href="catalog.html" class="sidebar-card active group">
+                <div class="shrink-0">
+                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                </div>
+                <span class="sidebar-text font-black text-[10px] uppercase tracking-widest text-white transition-colors">Каталог</span>
+            </a>
+
+            <a href="homework.html" class="sidebar-card group">
+                <div class="shrink-0">
+                    <svg class="w-6 h-6 text-slate-400 group-hover:text-blue-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+                </div>
+                <span class="sidebar-text text-slate-200 font-black text-[10px] uppercase tracking-widest group-hover:text-white transition-colors">Домашни</span>
+            </a>
+
+            <a href="shop.html" class="sidebar-card group">
+                <div class="shrink-0">
+                    <svg class="w-6 h-6 text-slate-400 group-hover:text-blue-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+                </div>
+                <span class="sidebar-text text-slate-200 font-black text-[10px] uppercase tracking-widest group-hover:text-white transition-colors">Магазин</span>
+            </a>
+        </nav>
+
+        <div class="mt-auto pt-6 border-t border-white/5 w-full">
+            <button id="logoutBtn" class="w-full flex items-center justify-center gap-3 py-4 rounded-2xl bg-red-500/5 border border-red-500/10 text-[10px] font-black text-red-500 uppercase tracking-widest hover:bg-red-500 hover:text-white transition-all">
+                <svg class="w-5 h-5 md:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+                <span class="sidebar-text">Изход</span>
+            </button>
+        </div>
+    </aside>
+
+    <main class="main-content flex-1 p-8 md:p-16 ml-0 md:ml-80">
+        <div class="max-w-4xl mx-auto">
+            
+            <header class="mb-10 px-4">
+                <h1 class="catalog-title text-6xl font-black text-white italic tracking-tighter mb-4 uppercase leading-none">Каталог</h1>
+                <div class="flex items-center gap-4">
+                    <div class="h-[1px] w-12 bg-blue-600"></div>
+                    <p id="message" class="text-slate-500 font-bold uppercase tracking-[0.3em] text-[10px]">Избери своя преподавател по БЕЛ</p>
+                </div>
+            </header>
+
+            <div id="teachersContainer" class="grid grid-cols-1 gap-8">
+                <div class="p-20 text-center animate-pulse italic font-black text-slate-700 tracking-widest text-xs uppercase">
+                    Зареждане на преподаватели...
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <script src="js/catalog.js" defer></script>
+</body>
+</html>

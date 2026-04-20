@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <title>Стани онлайн учител по БЕЛ | Кариери | AkademiaBG</title>
+    <meta name="description" content="Кандидатствайте за преподавател по Български език и Литература в AkademiaBG.">
+
+    <link rel="icon" type="image/png" href="favico.png">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap');
+        
+        body { 
+            font-family: 'Inter', sans-serif; 
+            background-color: #020617; 
+            margin: 0;
+            overflow-x: hidden;
+        }
+        
+        .sidebar-card { 
+            @apply flex flex-row items-center gap-4 p-4 rounded-2xl bg-slate-900/50 border border-white/5 transition-all duration-300; 
+        }
+        .sidebar-card:not(.active):hover { 
+            @apply border-blue-500/30 bg-slate-900 translate-x-1; 
+        }
+
+        .career-card-glow {
+            position: relative;
+        }
+        .career-card-glow::before {
+            content: "";
+            position: absolute;
+            inset: -1px;
+            background: linear-gradient(to bottom right, #2563eb, #1e40af);
+            border-radius: 2rem;
+            z-index: -1;
+            filter: blur(30px);
+            opacity: 0.1;
+        }
+
+        @media (min-width: 768px) {
+            .career-card-glow::before {
+                border-radius: 3.1rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .mobile-sidebar {
+                width: 60px !important;
+                padding: 1rem 0.25rem !important;
+                align-items: center;
+            }
+            .sidebar-text {
+                display: none;
+            }
+            .sidebar-card {
+                padding: 0.6rem !important;
+                justify-content: center;
+                gap: 0;
+            }
+            .main-content {
+                margin-left: 60px !important;
+                padding: 1.5rem 1rem !important;
+            }
+            .career-title {
+                font-size: 1.85rem !important;
+            }
+        }
+    </style>
+</head>
+<body class="text-slate-300 min-h-screen flex">
+
+    <aside class="mobile-sidebar fixed left-0 top-0 h-screen w-80 border-r border-white/5 bg-[#020617] p-6 flex flex-col shrink-0 z-50">
+        <div class="flex items-center gap-3 px-4 mb-10 md:justify-start justify-center">
+            <img src="favico.png" alt="Logo" class="h-8 w-8 min-w-[32px]">
+            <span class="sidebar-text font-black text-white tracking-tighter text-xl uppercase italic">Akademia<span class="text-blue-500">BG</span></span>
+        </div>
+
+        <nav class="space-y-4 flex-1 w-full">
+            <a href="lessons.html" class="sidebar-card group">
+                <div class="shrink-0">
+                    <svg class="w-6 h-6 text-slate-400 group-hover:text-blue-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                </div>
+                <span class="sidebar-text text-slate-200 font-black text-[10px] uppercase tracking-widest group-hover:text-white transition-colors">Уроци</span>
+            </a>
+
+            <a href="catalog.html" class="sidebar-card group">
+                <div class="shrink-0">
+                    <svg class="w-6 h-6 text-slate-400 group-hover:text-blue-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                </div>
+                <span class="sidebar-text text-slate-200 font-black text-[10px] uppercase tracking-widest group-hover:text-white transition-colors">Каталог</span>
+            </a>
+
+            <a href="homework.html" class="sidebar-card group">
+                <div class="shrink-0">
+                    <svg class="w-6 h-6 text-slate-400 group-hover:text-blue-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+                </div>
+                <span class="sidebar-text text-slate-200 font-black text-[10px] uppercase tracking-widest group-hover:text-white transition-colors">Домашни</span>
+            </a>
+
+            <a href="shop.html" class="sidebar-card group">
+                <div class="shrink-0">
+                    <svg class="w-6 h-6 text-slate-400 group-hover:text-blue-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+                </div>
+                <span class="sidebar-text text-slate-200 font-black text-[10px] uppercase tracking-widest group-hover:text-white transition-colors">Магазин</span>
+            </a>
+        </nav>
+
+        <div class="mt-auto pt-6 border-t border-white/5 w-full">
+            <button id="logoutBtn" class="w-full flex items-center justify-center py-4 rounded-2xl bg-red-500/5 border border-red-500/10 text-[10px] font-black text-red-500 uppercase tracking-widest hover:bg-red-500 hover:text-white transition-all">
+                <svg class="w-4 h-4 md:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+                <span class="sidebar-text">Изход</span>
+            </button>
+        </div>
+    </aside>
+
+    <main class="main-content flex-1 p-8 md:p-16 flex items-center justify-center ml-0 md:ml-80">
+        <div class="career-card-glow w-full max-w-2xl">
+            <div class="bg-slate-900/50 border border-white/5 p-6 md:p-12 rounded-[2rem] md:rounded-[3rem] shadow-2xl text-center relative overflow-hidden">
+                
+                <header class="mb-6 md:mb-8 inline-flex items-center justify-center w-16 h-16 md:w-20 md:h-20 bg-blue-600/10 rounded-full border border-blue-500/20">
+                    <svg class="w-8 h-8 md:w-10 md:h-10 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
+                    </svg>
+                </header>
+
+                <h1 class="career-title text-2xl md:text-5xl font-black text-white mb-4 tracking-tight italic uppercase leading-tight">Стани част от екипа</h1>
+                <p class="text-slate-400 text-sm md:text-lg mb-8 md:mb-10 max-w-md mx-auto leading-relaxed font-medium">
+                    Кандидатствайте за преподавател по БЕЛ. Подбираме експерти за модерна онлайн подготовка.
+                </p>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3 md:gap-4 mb-10 md:mb-12 text-left">
+                    <div class="p-4 md:p-5 bg-slate-950/50 border border-white/5 rounded-2xl">
+                        <div class="text-blue-500 font-black text-lg md:text-xl mb-1 md:mb-2 italic">01</div>
+                        <h3 class="text-white font-bold text-xs md:text-sm mb-1">Форма</h3>
+                        <p class="text-[8px] md:text-[9px] text-slate-500 uppercase font-black tracking-widest">Опит и умения.</p>
+                    </div>
+                    <div class="p-4 md:p-5 bg-slate-950/50 border border-white/5 rounded-2xl">
+                        <div class="text-blue-500 font-black text-lg md:text-xl mb-1 md:mb-2 italic">02</div>
+                        <h3 class="text-white font-bold text-xs md:text-sm mb-1">Преглед</h3>
+                        <p class="text-[8px] md:text-[9px] text-slate-500 uppercase font-black tracking-widest">Анализ до 48ч.</p>
+                    </div>
+                    <div class="p-4 md:p-5 bg-slate-950/50 border border-white/5 rounded-2xl">
+                        <div class="text-blue-500 font-black text-lg md:text-xl mb-1 md:mb-2 italic">03</div>
+                        <h3 class="text-white font-bold text-xs md:text-sm mb-1">Профил</h3>
+                        <p class="text-[8px] md:text-[9px] text-slate-500 uppercase font-black tracking-widest">Активация в сайта.</p>
+                    </div>
+                </div>
+
+                <div class="space-y-6">
+                    <a href="https://forms.gle/Dq26V7HkNbpPNw177" target="_blank" 
+                       class="inline-block w-full bg-blue-600 text-white px-8 py-4 md:py-5 rounded-xl md:rounded-2xl font-black text-[10px] md:text-[11px] uppercase tracking-[0.2em] shadow-xl shadow-blue-900/20 hover:bg-blue-500 transition-all">
+                        КЪМ ФОРМАТА
+                    </a>
+                    
+                    <div class="pt-6 md:pt-8 border-t border-white/5">
+                        <a href="catalog.html" class="text-slate-600 hover:text-white transition-colors text-[8px] md:text-[9px] font-black uppercase tracking-[0.3em]">
+                            ← ОБРАТНО КЪМ КАТАЛОГА
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        document.getElementById('logoutBtn')?.addEventListener('click', () => {
+            window.location.href = "index.html";
+        });
+    </script>
+</body>
+</html>

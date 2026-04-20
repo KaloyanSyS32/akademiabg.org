@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>График | AkademiaBG</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap');
+        :root { --bg-deep: #020617; }
+        body { font-family: 'Inter', sans-serif; background-color: var(--bg-deep); color: #94a3b8; overflow: hidden; }
+        .month-grid { display: grid; grid-template-columns: repeat(7, 1fr); grid-template-rows: 40px repeat(6, 1fr); border: 1px solid rgba(255,255,255,0.05); height: 100%; }
+        .grid-cell { border: 1px solid rgba(255,255,255,0.03); position: relative; min-height: 100px; padding: 4px; }
+        .teacher-mode .grid-cell:hover { background: rgba(37, 99, 235, 0.05); cursor: pointer; }
+        .day-header { text-align: center; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 900; text-transform: uppercase; font-size: 10px; background: rgba(255,255,255,0.02); }
+        .date-num { font-weight: 900; font-size: 11px; color: #475569; margin-bottom: 4px; }
+        .lesson-tag { background: #2563eb; color: white; border-radius: 3px; padding: 2px 4px; font-weight: 800; text-transform: uppercase; font-size: 7px; margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-left: 2px solid rgba(255,255,255,0.4); }
+        #student-modal { background: rgba(2, 6, 23, 0.95); backdrop-filter: blur(12px); }
+        
+        /* Smooth scrolling for mobile views */
+        @media (max-width: 768px) {
+            body { overflow: auto; }
+            .month-grid { min-height: 600px; }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex text-[12px]">
+
+    <aside class="w-60 border-r border-white/5 bg-[#020617] p-4 flex flex-col shrink-0">
+        <div class="mb-8 px-2">
+            <span class="font-black text-white tracking-tighter text-lg uppercase italic">Akademia<span class="text-blue-500">BG</span></span>
+        </div>
+        <nav class="space-y-1 flex-1">
+            <a href="calendar.html" class="flex items-center p-3 rounded-lg bg-blue-600 text-white font-black text-[9px] uppercase tracking-widest">График</a>
+            <a href="lessons.html" class="flex items-center p-3 rounded-lg hover:bg-white/5 text-slate-500 font-black text-[9px] uppercase tracking-widest transition-colors">Архив</a>
+        </nav>
+        <div class="mt-auto">
+            <div class="bg-blue-600/5 p-4 rounded-xl border border-blue-500/10 mb-4">
+                <p id="credit-balance" class="text-white font-black text-lg tracking-tighter text-center">-- Кредита</p>
+            </div>
+            <button id="logoutBtn" class="w-full py-3 rounded-lg bg-red-500/5 text-red-500 font-black text-[9px] uppercase hover:bg-red-500 transition-all">Изход</button>
+        </div>
+    </aside>
+
+    <main class="flex-1 p-6 flex flex-col">
+        <header class="mb-4 flex justify-between items-end">
+            <div>
+                <h1 id="month-name" class="text-3xl font-black text-white italic uppercase tracking-tighter">Месечен Преглед</h1>
+                <p class="text-[9px] text-slate-500 font-bold uppercase tracking-[0.2em]">Кликнете върху ден за запис</p>
+            </div>
+            <div class="flex gap-2 mb-1">
+                <button onclick="changeMonth(-1)" class="p-2 bg-white/5 hover:bg-white/10 rounded-lg text-white"> <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M15 19l-7-7 7-7"/></svg> </button>
+                <button onclick="changeMonth(1)" class="p-2 bg-white/5 hover:bg-white/10 rounded-lg text-white"> <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M9 5l7 7-7 7"/></svg> </button>
+            </div>
+        </header>
+
+        <div class="bg-slate-900/40 border border-white/5 rounded-2xl p-2 shadow-2xl flex-1 overflow-hidden">
+            <div id="scheduler" class="month-grid h-full"></div>
+        </div>
+    </main>
+
+    <div id="student-modal" class="hidden fixed inset-0 z-[100] flex items-center justify-center p-6">
+        <div class="bg-slate-900 border border-white/10 w-full max-w-md rounded-3xl p-8 shadow-2xl">
+            <div class="flex justify-between items-center mb-6">
+                <div>
+                    <h2 class="text-xl font-black text-white uppercase italic tracking-tighter">Избери Ученик</h2>
+                    <p id="selected-time-display" class="text-[9px] text-blue-500 font-black uppercase mt-1"></p>
+                </div>
+                <button onclick="toggleModal(false)" class="text-slate-500 hover:text-white transition-colors"> <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg> </button>
+            </div>
+            <div id="modal-list" class="space-y-3 max-h-96 overflow-y-auto pr-2"></div>
+        </div>
+    </div>
+
+<script>
+    const DB_URL = "https://nnigkcvvpggukwqeavuy.supabase.co";
+    const DB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5uaWdrY3Z2cGdndWt3cWVhdnV5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzU0OTEyNzMsImV4cCI6MjA5MTA2NzI3M30.xkyDbv_3Z3nflfp0t1pw6p5EMRJ0mNF3Rx3j49FHjDg";
+    const sbClient = supabase.createClient(DB_URL, DB_KEY);
+    let user, userRole, currentViewDate = new Date(), pendingDate = null;
+
+    async function init() {
+        const { data: { session } } = await sbClient.auth.getSession();
+        if (!session) { window.location.href = "index.html"; return; }
+        user = session.user;
+        userRole = user.user_metadata.role || 'student';
+        if (userRole === 'teacher') { 
+            document.body.classList.add('teacher-mode'); 
+            loadStudents(); 
+        }
+        await updateProfile();
+        renderCalendar();
+    }
+
+    async function updateProfile() {
+        const { data } = await sbClient.from('profiles').select('credit_balance').eq('id', user.id).maybeSingle();
+        if (data) document.getElementById('credit-balance').innerText = `${data.credit_balance || 0} Кредита`;
+    }
+
+    function changeMonth(dir) { 
+        currentViewDate.setMonth(currentViewDate.getMonth() + dir); 
+        renderCalendar(); 
+    }
+
+    function renderCalendar() {
+        const container = document.getElementById('scheduler');
+        const monthHeader = document.getElementById('month-name');
+        const year = currentViewDate.getFullYear(), month = currentViewDate.getMonth();
+        monthHeader.innerText = currentViewDate.toLocaleString('bg-BG', { month: 'long', year: 'numeric' });
+        const firstDay = new Date(year, month, 1), lastDay = new Date(year, month + 1, 0), prevLastDay = new Date(year, month, 0);
+        let startOffset = (firstDay.getDay() + 6) % 7;
+        container.innerHTML = '';
+        ['Пон', 'Вто', 'Сря', 'Чет', 'Пет', 'Съб', 'Нед'].forEach(d => container.innerHTML += `<div class="day-header border-b border-white/5">${d}</div>`);
+        for (let i = startOffset; i > 0; i--) container.innerHTML += `<div class="grid-cell opacity-20"><div class="date-num">${prevLastDay.getDate() - i + 1}</div></div>`;
+        for (let d = 1; d <= lastDay.getDate(); d++) {
+            const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+            container.innerHTML += `<div class="grid-cell" id="day-${dateStr}" ${userRole === 'teacher' ? `onclick="handleDayClick('${dateStr}')"` : ''}><div class="date-num">${d}</div><div class="lesson-container flex flex-col gap-1" id="list-${dateStr}"></div></div>`;
+        }
+        fetchLessonsForMonth();
+    }
+
+    function handleDayClick(dateStr) {
+        const hour = prompt("Въведете час (напр. 14):", "10");
+        if (!hour) return;
+        const target = new Date(dateStr); 
+        target.setHours(parseInt(hour), 0, 0, 0);
+        pendingDate = target.toISOString();
+        document.getElementById('selected-time-display').innerText = `За: ${target.toLocaleString('bg-BG', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}`;
+        toggleModal(true);
+    }
+
+    async function fetchLessonsForMonth() {
+        const filterCol = userRole === 'teacher' ? 'teacher_id' : 'student_id';
+        const { data: lessons } = await sbClient.from('lessons').select(`*, profiles!lessons_student_id_fkey(full_name, email)`).eq(filterCol, user.id);
+        if (lessons) {
+            lessons.forEach(l => {
+                const d = new Date(l.lesson_start), ds = d.toISOString().split('T')[0], list = document.getElementById(`list-${ds}`);
+                if (list) list.innerHTML += `<div class="lesson-tag ${l.status === 'completed' ? 'opacity-50' : ''}">${d.getHours()}:00 ${l.profiles?.full_name || 'Урок'}</div>`;
+            });
+        }
+    }
+
+    async function loadStudents() {
+        const { data: students } = await sbClient.from('profiles').select('*').eq('role', 'student').order('full_name');
+        document.getElementById('modal-list').innerHTML = (students || []).map(s => `
+            <button onclick="scheduleLesson('${s.id}')" id="btn-${s.id}" class="w-full text-left p-4 rounded-xl bg-white/5 border border-white/5 hover:border-blue-500/50 transition-all flex justify-between items-center">
+                <div><p class="text-white font-bold uppercase italic text-xs">${s.full_name || s.email}</p></div>
+                <div class="text-blue-500 font-black text-xs">${s.credit_balance || 0} 🪙</div>
+            </button>
+        `).join('');
+    }
+
+    async function scheduleLesson(studentId) {
+        const btn = document.getElementById(`btn-${studentId}`);
+        btn.disabled = true; 
+        btn.style.opacity = '0.5';
+
+        const { error } = await sbClient.rpc('assign_lesson_with_credit', {
+            p_teacher_id: user.id,
+            p_student_id: studentId,
+            p_lesson_start: pendingDate
+        });
+
+        if (error) {
+            alert(error.message.includes("INSUFFICIENT") ? "Няма кредити!" : "Грешка: " + error.message);
+            btn.disabled = false; 
+            btn.style.opacity = '1';
+        } else {
+            toggleModal(false);
+            await updateProfile();
+            await loadStudents();
+            renderCalendar();
+        }
+    }
+
+    function toggleModal(show) { 
+        document.getElementById('student-modal').classList.toggle('hidden', !show); 
+    }
+    
+    document.getElementById('logoutBtn').onclick = () => sbClient.auth.signOut().then(() => location.href = "index.html");
+    
+    window.onload = function() {
+        window.scrollTo(0, 75);
+    };
+
+    init();
+</script>
+</body>
+</html>

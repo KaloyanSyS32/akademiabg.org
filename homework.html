@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/png" href="favico.png">
+    <title>Домашни | AkademiaBG</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap');
+        
+        body { 
+            font-family: 'Inter', sans-serif; 
+            background-color: #020617; 
+            margin: 0;
+            overflow-x: hidden;
+        }
+        
+        .sidebar-card { 
+            @apply flex flex-row items-center gap-4 p-4 rounded-2xl bg-slate-900/50 border border-white/5 transition-all duration-300; 
+        }
+        .sidebar-card.active { 
+            @apply bg-blue-600 border-blue-400/20 shadow-lg shadow-blue-900/40 text-white; 
+        }
+
+        .homework-card {
+            background: rgba(15, 23, 42, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 2rem;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        @media (min-width: 768px) {
+            .homework-card {
+                border-radius: 2.5rem;
+                padding: 2rem;
+                margin-bottom: 1.5rem;
+            }
+        }
+
+        /* Responsive Sidebar Logic */
+        @media (max-width: 768px) {
+            .mobile-sidebar {
+                width: 60px !important;
+                padding: 1rem 0.25rem !important;
+                align-items: center;
+            }
+            .sidebar-text { display: none; }
+            .sidebar-card { padding: 0.6rem !important; justify-content: center; gap: 0; }
+            .main-content { margin-left: 60px !important; padding: 1.5rem 1rem !important; }
+            .page-title { font-size: 2.5rem !important; }
+            
+            /* Modal Adjustments */
+            .glass-modal {
+                padding: 1.5rem !important;
+                border-radius: 2rem !important;
+                width: 95% !important;
+            }
+        }
+
+        /* Fancy Inputs */
+        input, select, textarea {
+            background: rgba(255, 255, 255, 0.03) !important;
+            border: 1px solid rgba(255, 255, 255, 0.08) !important;
+            transition: all 0.3s ease !important;
+        }
+        input:focus, select:focus, textarea:focus {
+            border-color: rgba(37, 99, 235, 0.5) !important;
+            background: rgba(37, 99, 235, 0.05) !important;
+            outline: none;
+        }
+        
+        .glass-modal {
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .badge-status { @apply bg-blue-600/20 text-blue-400 text-[7px] md:text-[8px] font-black uppercase px-2 py-1 rounded-md ml-2 md:ml-3 tracking-widest border border-blue-500/20; }
+        ::-webkit-scrollbar { width: 5px; }
+        ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 10px; }
+    </style>
+</head>
+<body class="text-slate-300 min-h-screen flex">
+
+    <aside class="mobile-sidebar fixed left-0 top-0 h-screen w-80 border-r border-white/5 bg-[#020617] p-6 flex flex-col shrink-0 z-50">
+        <div class="flex items-center gap-3 px-4 mb-10 md:justify-start justify-center">
+            <img src="favico.png" alt="" class="h-8 w-8 min-w-[32px]">
+            <span class="sidebar-text font-black text-white tracking-tighter text-xl uppercase italic">Akademia<span class="text-blue-500">BG</span></span>
+        </div>
+        <nav class="space-y-4 flex-1 w-full">
+            <a href="lessons.html" class="sidebar-card group">
+                <div class="shrink-0">
+                    <svg class="w-6 h-6 text-slate-400 group-hover:text-blue-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+                </div>
+                <span class="sidebar-text text-slate-200 font-black text-[10px] uppercase tracking-widest group-hover:text-white transition-colors">Уроци</span>
+            </a>
+            <a href="homework.html" class="sidebar-card active group">
+                <div class="shrink-0">
+                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+                </div>
+                <span class="sidebar-text font-black text-[10px] uppercase tracking-widest text-white">Домашни</span>
+            </a>
+            <a href="catalog.html" class="sidebar-card group">
+                <div class="shrink-0">
+                    <svg class="w-6 h-6 text-slate-400 group-hover:text-blue-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
+                </div>
+                <span class="sidebar-text text-slate-200 font-black text-[10px] uppercase tracking-widest group-hover:text-white transition-colors">Каталог</span>
+            </a>
+        </nav>
+    </aside>
+
+    <main class="main-content flex-1 p-8 md:p-20 bg-[#020617] ml-0 md:ml-80">
+        <div class="max-w-4xl mx-auto">
+            <header class="mb-10 md:mb-16 flex flex-col sm:flex-row justify-between items-start sm:items-end gap-6">
+                <div>
+                    <h1 class="page-title text-4xl md:text-7xl font-black text-white italic tracking-tighter uppercase leading-none">Домашни <span class="text-blue-500">Задания</span></h1>
+                    <p class="text-slate-500 text-[9px] md:text-[10px] font-black uppercase tracking-[0.3em] mt-4">Учебни материали и задачи</p>
+                </div>
+                <button id="add-homework-btn" class="hidden w-full sm:w-auto bg-white text-black px-8 py-4 rounded-2xl font-black text-[10px] md:text-[11px] uppercase tracking-widest hover:bg-blue-600 hover:text-white transition-all shadow-2xl active:scale-95">
+                    + Ново задание
+                </button>
+            </header>
+
+            <div id="homework-list" class="space-y-4 md:space-y-6"></div>
+        </div>
+    </main>
+
+    <div id="add-modal" class="fixed inset-0 z-[100] hidden flex items-center justify-center p-4 bg-[#020617]/90 backdrop-blur-xl">
+        <div class="glass-modal w-full max-w-lg p-8 md:p-10 rounded-[2.5rem] relative max-h-[90vh] overflow-y-auto">
+            <button id="close-modal" class="absolute top-6 right-6 text-slate-500 hover:text-white transition-colors">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+            <h2 class="text-2xl md:text-3xl font-black text-white italic uppercase tracking-tighter mb-6 md:mb-8">Ново <span class="text-blue-500">Задание</span></h2>
+            
+            <form id="homework-form" class="space-y-4 md:space-y-6">
+                <div>
+                    <label class="block text-[9px] font-black uppercase tracking-widest text-slate-500 mb-2 ml-2">Заглавие</label>
+                    <input type="text" id="hw-title" required class="w-full bg-white/5 border border-white/5 rounded-xl md:rounded-2xl px-5 py-3 md:py-4 text-white text-sm" placeholder="напр. Анализ на 'Левски'">
+                </div>
+
+                <div>
+                    <label class="block text-[9px] font-black uppercase tracking-widest text-slate-500 mb-2 ml-2">Ученик</label>
+                    <select id="hw-student" required class="w-full px-5 py-3 md:py-4 rounded-xl md:rounded-2xl text-white text-sm cursor-pointer outline-none"></select>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-[9px] font-black uppercase tracking-widest text-slate-500 mb-2 ml-2">Предмет</label>
+                        <input type="text" id="hw-subject" required class="w-full px-5 py-3 md:py-4 rounded-xl md:rounded-2xl text-white text-sm" placeholder="БЕЛ">
+                    </div>
+                    <div>
+                        <label class="block text-[9px] font-black uppercase tracking-widest text-slate-500 mb-2 ml-2">Срок</label>
+                        <input type="date" id="hw-deadline" required class="w-full px-5 py-3 md:py-4 rounded-xl md:rounded-2xl text-white text-sm [color-scheme:dark]">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-[9px] font-black uppercase tracking-widest text-slate-500 mb-2 ml-2">Инструкции</label>
+                    <textarea id="hw-desc" rows="3" class="w-full px-5 py-3 md:py-4 rounded-xl md:rounded-2xl text-white text-sm resize-none" placeholder="Детайли..."></textarea>
+                </div>
+
+                <button type="submit" class="w-full bg-blue-600 hover:bg-blue-500 text-white font-black uppercase text-[10px] md:text-[11px] tracking-[0.2em] py-4 md:py-5 rounded-xl md:rounded-2xl shadow-xl transition-all">Публикувай</button>
+            </form>
+        </div>
+    </div>
+
+<script>
+    const SUPABASE_URL = "https://nnigkcvvpggukwqeavuy.supabase.co";
+    const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5uaWdrY3Z2cGdndWt3cWVhdnV5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzU0OTEyNzMsImV4cCI6MjA5MTA2NzI3M30.xkyDbv_3Z3nflfp0t1pw6p5EMRJ0mNF3Rx3j49FHjDg";
+    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    const homeworkList = document.getElementById('homework-list');
+    const addBtn = document.getElementById('add-homework-btn');
+    const modal = document.getElementById('add-modal');
+    const homeworkForm = document.getElementById('homework-form');
+    const studentSelect = document.getElementById('hw-student');
+
+    async function init() {
+        const { data: { session } } = await db.auth.getSession();
+        if (!session) { window.location.href = 'login.html'; return; }
+        
+        const role = session.user.user_metadata.role;
+        if (role === 'teacher') {
+            addBtn.classList.remove('hidden');
+            loadAllHomeworks();
+            loadStudentsForSelect();
+        } else {
+            loadStudentHomeworks(session.user.id);
+        }
+    }
+
+    async function loadAllHomeworks() {
+        const { data } = await db.from('homework').select('*').order('created_at', { ascending: false });
+        renderHomeworks(data);
+    }
+
+    async function loadStudentHomeworks(id) {
+        const { data } = await db.from('homework').select('*').eq('student_id', id).order('created_at', { ascending: false });
+        renderHomeworks(data);
+    }
+
+    async function loadStudentsForSelect() {
+        const { data } = await db.from('profiles').select('id, full_name, role');
+        if (data) {
+            const students = data.filter(p => p.role === 'student');
+            studentSelect.innerHTML = '<option value="" disabled selected>Избери ученик...</option>' +
+                students.map(s => `<option value="${s.id}">${s.full_name || 'Анонимен'}</option>`).join('');
+        }
+    }
+
+    function renderHomeworks(data) {
+        if (!data || data.length === 0) {
+            homeworkList.innerHTML = `<div class="text-center py-20 opacity-30 uppercase text-[9px] font-black tracking-widest">Няма задания</div>`;
+            return;
+        }
+
+        homeworkList.innerHTML = data.map(hw => `
+            <div class="homework-card group">
+                <div class="flex flex-col md:flex-row justify-between items-start gap-4">
+                    <div>
+                        <div class="flex items-center gap-1 mb-2 md:mb-4">
+                            <span class="text-blue-500 font-black text-[9px] uppercase tracking-[0.2em]">${hw.subject || 'ОБЩ'}</span>
+                            <span class="badge-status">Активно</span>
+                        </div>
+                        <h3 class="text-2xl md:text-3xl font-black text-white italic uppercase tracking-tight group-hover:text-blue-400 transition-colors">${hw.title}</h3>
+                    </div>
+                    <div class="w-full md:w-auto text-left md:text-right shrink-0 bg-white/5 p-3 md:p-4 rounded-xl md:rounded-2xl border border-white/5">
+                        <p class="text-slate-500 text-[7px] md:text-[8px] font-black uppercase tracking-widest mb-1">Краен срок</p>
+                        <p class="text-white font-black italic text-base md:text-lg tracking-tighter">${new Date(hw.deadline).toLocaleDateString('bg-BG')}</p>
+                    </div>
+                </div>
+                <p class="text-slate-400 text-xs md:text-sm leading-relaxed max-w-2xl border-l-2 border-blue-600/30 pl-4 md:pl-6 py-1 md:py-2 mt-4 md:mt-6">${hw.description || 'Няма инструкции.'}</p>
+            </div>
+        `).join('');
+    }
+
+    if (addBtn) addBtn.onclick = () => modal.classList.remove('hidden');
+    document.getElementById('close-modal').onclick = () => modal.classList.add('hidden');
+
+    homeworkForm.onsubmit = async (e) => {
+        e.preventDefault();
+        const { data: { user } } = await db.auth.getUser();
+        const { error } = await db.from('homework').insert([{
+            title: document.getElementById('hw-title').value,
+            student_id: studentSelect.value,
+            subject: document.getElementById('hw-subject').value,
+            deadline: document.getElementById('hw-deadline').value,
+            description: document.getElementById('hw-desc').value,
+            teacher_id: user.id
+        }]);
+
+        if (!error) { modal.classList.add('hidden'); homeworkForm.reset(); init(); }
+    };
+
+    init();
+</script>
+</body>
+</html>

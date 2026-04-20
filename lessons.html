@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Моите Уроци | AkademiaBG</title>
+    <link rel="icon" type="image/png" href="favico.png">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap');
+        
+        body { 
+            font-family: 'Inter', sans-serif; 
+            background-color: #020617; 
+            margin: 0;
+            overflow-x: hidden;
+        }
+        
+        .sidebar-card { 
+            @apply flex flex-row items-center gap-4 p-4 rounded-2xl bg-slate-900/50 border border-white/5 transition-all duration-300; 
+        }
+        .sidebar-card.active { 
+            @apply bg-blue-600 border-blue-400/20 shadow-lg shadow-blue-900/40 text-white; 
+        }
+        .sidebar-card:not(.active):hover { 
+            @apply border-blue-500/30 bg-slate-900 translate-x-1; 
+        }
+
+        @media (max-width: 768px) {
+            .mobile-sidebar {
+                width: 60px !important;
+                padding: 1rem 0.25rem !important;
+                align-items: center;
+            }
+            .sidebar-text {
+                display: none;
+            }
+            .sidebar-card {
+                padding: 0.6rem !important;
+                justify-content: center;
+                gap: 0;
+            }
+            .main-content {
+                margin-left: 60px !important;
+                padding: 1rem 0.75rem !important;
+            }
+            .dashboard-title {
+                font-size: 2.5rem !important;
+            }
+            .balance-box {
+                padding: 0.5rem !important;
+                margin-bottom: 1rem !important;
+            }
+            .balance-value {
+                font-size: 1rem !important;
+            }
+            .balance-label, .balance-suffix {
+                display: none;
+            }
+        }
+
+        ::-webkit-scrollbar { width: 5px; }
+        ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.1); border-radius: 10px; }
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body class="text-slate-300 min-h-screen flex">
+
+    <aside class="mobile-sidebar fixed left-0 top-0 h-screen w-80 border-r border-white/5 bg-[#020617] p-6 flex flex-col shrink-0 z-50">
+        <div class="flex items-center gap-3 px-4 mb-10 md:justify-start justify-center">
+            <img src="favico.png" class="h-8 w-8 min-w-[32px]">
+            <span class="sidebar-text font-black text-white tracking-tighter text-xl uppercase italic">Akademia<span class="text-blue-500">BG</span></span>
+        </div>
+
+        <nav class="space-y-4 flex-1 w-full">
+            <a href="calendar.html" id="nav-calendar" class="sidebar-card group hidden">
+                <div class="shrink-0">
+                    <svg class="w-6 h-6 text-slate-400 group-hover:text-blue-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
+                </div>
+                <span class="sidebar-text text-slate-200 font-black text-[10px] uppercase tracking-widest group-hover:text-white transition-colors">График</span>
+            </a>
+
+            <a href="lessons.html" class="sidebar-card active group">
+                <div class="shrink-0">
+                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" /></svg>
+                </div>
+                <span class="sidebar-text font-black text-[10px] uppercase tracking-widest text-white transition-colors">Уроци</span>
+            </a>
+
+            <a href="catalog.html" class="sidebar-card group">
+                <div class="shrink-0">
+                    <svg class="w-6 h-6 text-slate-400 group-hover:text-blue-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
+                </div>
+                <span class="sidebar-text text-slate-200 font-black text-[10px] uppercase tracking-widest group-hover:text-white transition-colors">Каталог</span>
+            </a>
+
+            <a href="homework.html" class="sidebar-card group">
+                <div class="shrink-0">
+                    <svg class="w-6 h-6 text-slate-400 group-hover:text-blue-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" /></svg>
+                </div>
+                <span class="sidebar-text text-slate-200 font-black text-[10px] uppercase tracking-widest group-hover:text-white transition-colors">Домашни</span>
+            </a>
+
+            <a href="shop.html" class="sidebar-card group">
+                <div class="shrink-0">
+                    <svg class="w-6 h-6 text-slate-400 group-hover:text-blue-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" /></svg>
+                </div>
+                <span class="sidebar-text text-slate-200 font-black text-[10px] uppercase tracking-widest group-hover:text-white transition-colors">Магазин</span>
+            </a>
+        </nav>
+
+        <div class="mt-auto pt-6 border-t border-white/5 w-full">
+            <div class="balance-box bg-blue-600/5 p-5 rounded-2xl md:rounded-3xl border border-blue-500/10 mb-6 text-center">
+                <p class="balance-label text-[8px] font-black uppercase text-slate-500 tracking-[0.2em] mb-1 italic">Баланс</p>
+                <p id="credit-balance" class="balance-value text-white font-black text-sm md:text-2xl tracking-tighter italic">0 <span class="balance-suffix text-blue-500 text-[10px]">Кредита</span></p>
+            </div>
+            <button id="logoutBtn" class="w-full flex items-center justify-center py-4 rounded-2xl bg-red-500/5 border border-red-500/10 text-[10px] font-black text-red-500 uppercase tracking-widest hover:bg-red-500 hover:text-white transition-all">
+                <svg class="w-5 h-5 md:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+                <span class="sidebar-text">Изход</span>
+            </button>
+        </div>
+    </aside>
+
+    <main class="main-content flex-1 p-8 md:p-16 ml-0 md:ml-80">
+        <div class="max-w-5xl mx-auto">
+            <header class="mb-10 md:mb-16">
+                <h1 class="dashboard-title text-4xl md:text-6xl font-black text-white italic tracking-tighter mb-4 uppercase leading-none">Уроци</h1>
+                <div class="flex items-center gap-4">
+                    <div class="h-[1px] w-8 md:w-12 bg-blue-600"></div>
+                    <p class="text-slate-500 font-bold uppercase tracking-[0.3em] text-[9px] md:text-[10px]">Вашият график</p>
+                </div>
+            </header>
+
+            <div id="lessons-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6"></div>
+            <div id="loading-state" class="text-center py-20 text-slate-700 font-black text-[10px] uppercase tracking-widest">Синхронизиране...</div>
+        </div>
+    </main>
+
+<script>
+    const SUPABASE_URL = "https://nnigkcvvpggukwqeavuy.supabase.co";
+    const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5uaWdrY3Z2cGdndWt3cWVhdnV5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzU0OTEyNzMsImV4cCI6MjA5MTA2NzI3M30.xkyDbv_3Z3nflfp0t1pw6p5EMRJ0mNF3Rx3j49FHjDg";
+    const GOOGLE_CLIENT_ID = "263692209995-eqrmsu9q2jtrthpelaihme400966fsl6.apps.googleusercontent.com";
+    
+    const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    let user, userRole, tokenClient;
+    let gapiInited = false;
+
+    function gisLoaded() {
+        tokenClient = google.accounts.oauth2.initTokenClient({
+            client_id: GOOGLE_CLIENT_ID,
+            scope: 'https://www.googleapis.com/auth/meetings.space.created',
+            callback: '', 
+        });
+        gapiInited = true;
+    }
+
+    async function init() {
+        const { data: { session } } = await sb.auth.getSession();
+        if (!session) { window.location.href = "index.html"; return; }
+        user = session.user;
+        userRole = user.user_metadata.role || 'student';
+
+        if (userRole === 'teacher') {
+            document.getElementById('nav-calendar').classList.remove('hidden');
+        }
+        
+        const { data: profile } = await sb.from('profiles').select('credit_balance').eq('id', user.id).maybeSingle();
+        if (profile) {
+            const balanceEl = document.getElementById('credit-balance');
+            if (window.innerWidth <= 768) {
+                balanceEl.textContent = profile.credit_balance;
+            } else {
+                balanceEl.innerHTML = `${profile.credit_balance} <span class="text-blue-500 text-[10px] italic">Кредита</span>`;
+            }
+        }
+
+        fetchLessonsArchive();
+        setupRealtime();
+    }
+
+    function setupRealtime() {
+        sb.channel('db-changes')
+            .on(
+                'postgres_changes', 
+                { event: 'UPDATE', schema: 'public', table: 'lessons' }, 
+                (payload) => { fetchLessonsArchive(); }
+            )
+            .subscribe();
+    }
+
+    async function fetchLessonsArchive() {
+        const grid = document.getElementById('lessons-grid');
+        const loading = document.getElementById('loading-state');
+        
+        const filterCol = userRole === 'teacher' ? 'teacher_id' : 'student_id';
+        const joinCol = userRole === 'teacher' ? 'student_id' : 'teacher_id';
+        
+        const { data: lessons, error } = await sb
+            .from('lessons')
+            .select(`*, profiles!lessons_${joinCol}_fkey (full_name, email)`)
+            .eq(filterCol, user.id)
+            .order('lesson_start', { ascending: false });
+            
+        loading.classList.add('hidden');
+
+        if (error || !lessons || lessons.length === 0) {
+            grid.innerHTML = '<p class="col-span-full text-center text-slate-600 font-black text-[10px] uppercase py-20 tracking-widest">Няма активни уроци.</p>';
+            return;
+        }
+
+        grid.innerHTML = lessons.map(l => {
+            const start = new Date(l.lesson_start);
+            const isPast = start < new Date(new Date().getTime() - 60 * 60 * 1000);
+            const oppositeSide = l.profiles?.full_name || l.profiles?.email?.split('@')[0] || "Потребител";
+            const hasLink = l.meeting_link && l.meeting_link !== 'null' && l.meeting_link !== '';
+            
+            return `
+                <div class="bg-slate-900/40 border border-white/5 rounded-[2rem] p-6 md:p-8 transition-all hover:bg-slate-900 hover:border-blue-500/30">
+                    <div class="flex justify-between items-start mb-6 md:mb-8">
+                        <div>
+                            <p class="text-[8px] md:text-[9px] text-slate-600 font-black uppercase tracking-widest mb-1">${userRole === 'teacher' ? 'Ученик' : 'Учител'}</p>
+                            <p class="text-white font-black text-lg md:text-xl italic uppercase tracking-tighter leading-none">${oppositeSide}</p>
+                        </div>
+                        <div class="px-2 md:px-3 py-1 bg-white/5 rounded-lg border border-white/5">
+                            <p class="text-[8px] md:text-[9px] font-black uppercase tracking-widest ${isPast ? 'text-slate-600' : 'text-blue-500'}">${isPast ? 'Приключил' : 'Предстоящ'}</p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3 md:gap-4 mb-6 md:mb-8">
+                        <div class="p-3 md:p-4 bg-white/5 rounded-xl md:rounded-2xl border border-white/5">
+                            <p class="text-[7px] md:text-[8px] text-slate-600 font-black uppercase tracking-widest mb-1">Дата</p>
+                            <p class="text-white font-black text-[10px] md:text-xs uppercase tracking-tighter">${start.toLocaleDateString('bg-BG')}</p>
+                        </div>
+                        <div class="p-3 md:p-4 bg-white/5 rounded-xl md:rounded-2xl border border-white/5">
+                            <p class="text-[7px] md:text-[8px] text-slate-600 font-black uppercase tracking-widest mb-1">Час</p>
+                            <p class="text-white font-black text-[10px] md:text-xs uppercase tracking-tighter">${start.getHours()}:00 ч.</p>
+                        </div>
+                    </div>
+
+                    <button onclick="handleJoin('${l.id}', '${l.meeting_link || ''}')" 
+                        ${isPast ? 'disabled' : ''} 
+                        class="w-full py-3.5 md:py-4 ${isPast ? 'bg-slate-800 text-slate-600 cursor-not-allowed' : (hasLink ? 'bg-blue-600 text-white shadow-lg shadow-blue-900/40' : 'bg-white text-black hover:bg-blue-600 hover:text-white')} rounded-xl md:rounded-2xl font-black text-[9px] md:text-[10px] uppercase tracking-widest transition-all">
+                        ${isPast ? 'Урокът е приключил' : (userRole === 'teacher' ? (hasLink ? 'Влез в стаята' : 'Генерирай Meet') : (hasLink ? 'Влез в стаята' : 'Чакане на учител'))}
+                    </button>
+                </div>
+            `;
+        }).join('');
+    }
+
+    async function handleJoin(lessonId, existingLink) {
+        if (userRole === 'teacher') {
+            if (existingLink && existingLink !== 'null' && existingLink !== '') {
+                window.open(existingLink, '_blank');
+                return;
+            }
+            if (!gapiInited) return;
+
+            tokenClient.callback = async (response) => {
+                if (response.error !== undefined) return;
+                try {
+                    const res = await fetch('https://meet.googleapis.com/v2/spaces', {
+                        method: 'POST',
+                        headers: { 'Authorization': `Bearer ${response.access_token}`, 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ config: { accessType: 'OPEN' } })
+                    });
+                    const space = await res.json();
+                    if (!space.meetingUri) throw new Error("API Error");
+                    await sb.from('lessons').update({ meeting_link: space.meetingUri }).eq('id', lessonId);
+                    window.open(space.meetingUri, '_blank');
+                } catch (err) { console.error(err); }
+            };
+            tokenClient.requestAccessToken({ prompt: 'consent' });
+        } else {
+            if (!existingLink) alert("Учителят все още не е започнал срещата.");
+            else window.open(existingLink, '_blank');
+        }
+    }
+
+    document.getElementById('logoutBtn').onclick = () => sb.auth.signOut().then(() => location.href = "index.html");
+    init();
+</script>
+<script src="https://accounts.google.com/gsi/client" onload="gisLoaded()"></script>
+</body>
+</html>
